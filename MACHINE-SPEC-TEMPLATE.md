@@ -201,6 +201,18 @@ RUSH自体は①と同じST（例: ST100、1/144.7、当たればSTリセット�
   表示を参照実装とする。実機公表値の割合と、実装上正規化した抽選ウェイトが異なる場合は
   `displayPercent`のような表示専用フィールドを別途持たせる）
 
+## 7.5 コンプリート機能（全機種必須・2026-12-04）
+
+`complete.js`（このリポジトリ）を機種フォルダにコピーして組み込む。判定・全画面レインボー演出・「最初からやり直す」ボタンまで入っている。
+
+- 判定：差玉（持ち玉 − 投資玉、実質）の最低点を記録し続け、現在の差玉 − 最低点 ≥ 95,000発 で終了。当たりの払い出しを全部足してから判定（94,500発で1500当たり(+1400) → 95,900発で発動）。RUSHが途切れていても通算。
+- 組み込み（ghoul型）：index.html で script.js より前に `<script src="complete.js?v=1"></script>`。玉を引く関数（consumeSpinCost）の最後と render() の最後に `Complete.update();`、resetGame() の先頭に `Complete.reset();`、script.js の最後に
+  `Complete.setup({ getDiff: () => game.mochiDama - game.toushi / 4, onRestart: () => resetGame() });`
+- 組み込み（garo型）：consume() と updS() の最後に `Complete.update();`、初期化の newState() の直後に
+  `Complete.setup({ getDiff: () => S.balls - S.investB, onRestart: () => location.reload() });`
+- 日またぎで持ち玉を精算する機種は、精算前の持ち玉を `game.completeCarry` に足して getDiff に加える（boukyousei 参照）。
+- テスト：`node --test test/complete.test.js`
+
 ## 8. 完成後の公開（実装完了後、毎回行う）
 
 1. GitHub上に同アカウント（`wwi195`）でPublicリポジトリを作成しpush（`gh repo create <owner>/<name> --public --source=. --remote=origin`）
