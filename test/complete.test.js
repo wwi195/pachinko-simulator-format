@@ -33,3 +33,26 @@ test('fires only once, and reset starts over', () => {
   assert.strictEqual(t.update(500), false);
   assert.strictEqual(t.low, 500);
 });
+
+test('notice threshold is 5000 before the target', () => {
+  const { COMPLETE_NOTICE_AT } = require('../complete.js');
+  assert.strictEqual(COMPLETE_TARGET - COMPLETE_NOTICE_AT, 5000);
+});
+
+test('completing bonus is capped at a 1500-bonus (net 1400)', () => {
+  // 94,000 then a 3000 bonus (+2,800) -> stop at 95,400
+  let t = createCompleteTracker();
+  t.update(0); t.update(94000);
+  assert.strictEqual(t.update(96800), true);
+  assert.strictEqual(t.excess, 1400);
+  // 1500 bonus (+1,400) from 94,000 -> 95,400, nothing removed
+  t = createCompleteTracker();
+  t.update(0); t.update(94000);
+  assert.strictEqual(t.update(95400), true);
+  assert.strictEqual(t.excess, 0);
+  // 93,000 then +2,800 -> capped would be 94,400 < 95,000, so stop exactly at 95,000
+  t = createCompleteTracker();
+  t.update(0); t.update(93000);
+  assert.strictEqual(t.update(95800), true);
+  assert.strictEqual(t.excess, 800);
+});

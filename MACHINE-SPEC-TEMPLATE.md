@@ -203,14 +203,15 @@ RUSH自体は①と同じST（例: ST100、1/144.7、当たればSTリセット�
 
 ## 7.5 コンプリート機能（全機種必須・2026-12-04）
 
-`complete.js`（このリポジトリ）を機種フォルダにコピーして組み込む。判定・全画面レインボー演出・「最初からやり直す」ボタンまで入っている。
+`complete.js`（このリポジトリ）を機種フォルダにコピーして組み込む。判定・全画面レインボー演出・「結果を見る」ボタン（退店と同じリザルト画面へ。2026-12-04 オーナー指示）まで入っている。
 
 - 判定：差玉（持ち玉 − 投資玉、実質）の最低点を記録し続け、現在の差玉 − 最低点 ≥ 95,000発 で終了。当たりの払い出しを全部足してから判定（94,500発で1500当たり(+1400) → 95,900発で発動）。RUSHが途切れていても通算。
 - 組み込み（ghoul型）：index.html で script.js より前に `<script src="complete.js?v=1"></script>`。玉を引く関数（consumeSpinCost）の最後と render() の最後に `Complete.update();`、resetGame() の先頭に `Complete.reset();`、script.js の最後に
-  `Complete.setup({ getDiff: () => game.mochiDama - game.toushi / 4, onRestart: () => resetGame() });`
+  `Complete.setup({ getDiff: () => game.mochiDama - game.toushi / 4, onResult: () => handleTaiten(), onRestart: () => resetGame() });`
 - 組み込み（garo型）：consume() と updS() の最後に `Complete.update();`、初期化の newState() の直後に
-  `Complete.setup({ getDiff: () => S.balls - S.investB, onRestart: () => location.reload() });`
-- 日またぎで持ち玉を精算する機種は、精算前の持ち玉を `game.completeCarry` に足して getDiff に加える（boukyousei 参照）。
+  `Complete.setup({ getDiff: () => S.balls - S.investB, onResult: () => showSettle(), onRestart: () => location.reload() });`
+- 日またぎ（翌日も続ける）機種は、実機どおり新しい日の開始（continueNextDay の最初）で `Complete.reset();`。最低点を取り直し、前日の出玉は通算しない（boukyousei 参照）。
+- 予告：最低点から+90,000発を超えると画面上部に「コンプリートまで あと○発」が出る（complete.js が自動で出す）。
 - テスト：`node --test test/complete.test.js`
 
 ## 8. 完成後の公開（実装完了後、毎回行う）
