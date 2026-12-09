@@ -211,7 +211,8 @@ RUSH自体は①と同じST（例: ST100、1/144.7、当たればSTリセット�
 - 組み込み（garo型）：consume() と updS() の最後に `Complete.update();`、初期化の newState() の直後に
   `Complete.setup({ getDiff: () => S.balls - S.investB, onResult: () => showSettle(), onRestart: () => location.reload() });`
 - 日またぎ（翌日も続ける）機種は、実機どおり新しい日の開始（continueNextDay の最初）で `Complete.reset();`。最低点を取り直し、前日の出玉は通算しない（boukyousei 参照）。
-- 予告：最低点から+90,000発を超えると画面上部に「コンプリートまで あと○発」が出る（complete.js が自動で出す）。
+- 予告：最低点から+85,000発（残り10,000発）を超えると画面上部に「コンプリートまで あと○発」が出る（complete.js が自動で出す）。
+- 発動画面に「コンプリートを無視して続ける」ボタン：押すとリセットまでコンプリートなしで打ち続けられる（complete.js が自動で出す）。
 - テスト：`node --test test/complete.test.js`
 
 ## 8. 完成後の公開（実装完了後、毎回行う）

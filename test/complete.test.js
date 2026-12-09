@@ -36,7 +36,7 @@ test('fires only once, and reset starts over', () => {
 
 test('notice threshold is 5000 before the target', () => {
   const { COMPLETE_NOTICE_AT } = require('../complete.js');
-  assert.strictEqual(COMPLETE_TARGET - COMPLETE_NOTICE_AT, 5000);
+  assert.strictEqual(COMPLETE_TARGET - COMPLETE_NOTICE_AT, 10000);
 });
 
 test('completing bonus is capped at a 1500-bonus (net 1400)', () => {
